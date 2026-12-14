@@ -3,34 +3,66 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --background: 0 0% 98%;
-    --foreground: 240 10% 3.9%;
-    --primary: 240 5.9% 10%;
-    --primary-foreground: 0 0% 98%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --border: 240 5.9% 90%;
+  html {
+    scroll-behavior: smooth;
   }
 
-  .dark {
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 240 5.9% 10%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 240 3.7% 15.9%;
-    --accent-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
+  body {
+    background-color: #F8FAFC;
+    color: #0F172A;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: hidden;
+  }
+
+  .dark body {
+    background-color: #000000;
+    color: #F5F5F5;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-jakarta), system-ui, sans-serif;
   }
 }
 
-@layer base {
-  body {
-    @apply bg-background text-foreground;
-    scroll-behavior: smooth;
+/* Unique Circular Reveal View Transition for Dark/Light Mode */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+.dark::view-transition-old(root) {
+  z-index: 9999;
+}
+
+@layer utilities {
+  .card-3d {
+    @apply bg-white dark:bg-[#0A0A0A] border border-slate-200/90 dark:border-neutral-800 rounded-2xl transition-all duration-300;
+    box-shadow: 0 5px 0 0 rgba(15, 23, 42, 0.05), 0 12px 24px -8px rgba(15, 23, 42, 0.08);
+  }
+  .dark .card-3d {
+    box-shadow: 0 5px 0 0 rgba(255, 255, 255, 0.06), 0 14px 28px -8px rgba(0, 0, 0, 0.8);
+  }
+  .card-3d:hover {
+    @apply -translate-y-1 border-slate-300 dark:border-neutral-700;
+    box-shadow: 0 8px 0 0 rgba(15, 23, 42, 0.06), 0 20px 32px -10px rgba(15, 23, 42, 0.12);
+  }
+  .dark .card-3d:hover {
+    box-shadow: 0 8px 0 0 rgba(255, 255, 255, 0.09), 0 20px 36px -10px rgba(0, 0, 0, 0.9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

@@ -7,10 +7,10 @@ export const profile = {
   },
   location: "Semarang, Indonesia",
   email: "lukmanwijayanto1@gmail.com",
-  whatsapp: "6285799410128",
+  whatsapp: "62882003807209",
   github: "https://github.com/lukmanwijaya08",
   linkedin: "https://linkedin.com",
   instagram: "https://instagram.com/lukmanwijaya",
-  image: "/profile.jpg",
+  image: "/bg-profile.png",
   available: true
 };

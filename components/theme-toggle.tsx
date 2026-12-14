@@ -1,37 +1,73 @@
 "use client";
 
-import * as React from "react";
-import { Moon, Sun } from "lucide-react";
+import React, { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
-import { motion } from "framer-motion";
+import { Moon, Sun } from "lucide-react";
 
-export function ThemeToggle() {
-  const { theme, setTheme } = useTheme();
-  // State mounted digunakan untuk mencegah error Hydration di Next.js saat membaca tema
-  const [mounted, setMounted] = React.useState(false);
+export default function ThemeToggle() {
+  const { resolvedTheme, setTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
 
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
+  useEffect(() => setMounted(true), []);
+
+  const toggleTheme = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const nextTheme = resolvedTheme === "dark" ? "light" : "dark";
+
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+    };
+
+    if (!doc.startViewTransition) {
+      setTheme(nextTheme);
+      return;
+    }
+
+    const x = e.clientX;
+    const y = e.clientY;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const transition = doc.startViewTransition(() => {
+      setTheme(nextTheme);
+    });
+
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 550,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+          pseudoElement: "::view-transition-new(root)",
+        }
+      );
+    });
+  };
 
   if (!mounted) {
-    // Placeholder dengan ukuran yang sama agar layout tidak melompat saat dimuat
-    return <div className="w-10 h-10" />;
+    return (
+      <div className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
+    );
   }
 
   return (
-    <motion.button
-      whileHover={{ scale: 1.1, rotate: 15 }}
-      whileTap={{ scale: 0.9, rotate: -15 }}
-      onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-      className="p-2 rounded-full bg-accent border border-border shadow-sm flex items-center justify-center w-10 h-10 transition-colors hover:bg-amber-500/10"
-      aria-label="Toggle theme"
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label="Toggle dark mode"
+      className="relative w-8 h-8 rounded-full flex items-center justify-center bg-white/80 dark:bg-slate-800/80 border border-black/[0.08] dark:border-white/[0.1] text-slate-700 dark:text-slate-200 hover:scale-105 active:scale-95 transition-all"
     >
-      {theme === "dark" ? (
-        <Moon size={18} className="text-blue-400" />
+      {resolvedTheme === "dark" ? (
+        <Sun className="w-4 h-4 text-amber-300 transition-transform duration-300 rotate-0" />
       ) : (
-        <Sun size={18} className="text-amber-500" />
+        <Moon className="w-4 h-4 text-slate-700 transition-transform duration-300 rotate-0" />
       )}
-    </motion.button>
+    </button>
   );
 }

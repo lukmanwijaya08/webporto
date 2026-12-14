@@ -1,131 +1,183 @@
 "use client";
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
-import { ExternalLink, Github, Maximize2, X, Code2, ImageOff } from "lucide-react";
-import { useLanguage } from "@/components/language-provider";
-import { ScrollReveal } from "@/components/scroll-reveal";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowUpRight, Github, Maximize2, X } from "lucide-react";
 import { projects } from "@/data/projects";
+import { useLanguage } from "@/components/language-provider";
 
 export default function Projects() {
   const { lang } = useLanguage();
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [selectedProject, setSelectedProject] = useState<(typeof projects)[number] | null>(null);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setSelectedProject(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   return (
-    <section id="projects" className="py-32 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto scroll-mt-10">
-
-      <ScrollReveal>
-        <div className="mb-12 flex flex-col items-center text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/50 border border-white/10 mb-4">
-            <Code2 size={14} className="text-amber-500" />
-            <span className="text-xs font-bold text-muted-foreground tracking-widest uppercase">Works</span>
+    <section
+      id="projects"
+      className="py-24 px-5 sm:px-8 bg-[#F1F5F9]/70 dark:bg-black"
+    >
+      <div className="max-w-6xl mx-auto space-y-14">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-2 max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-widest text-slate-500 dark:text-slate-400">
+              {lang === "en" ? "03 — Selected Projects" : "03 — Proyek Pilihan"}
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-slate-900 dark:text-slate-50">
+              {lang === "en"
+                ? "Featured work & digital products."
+                : "Karya pilihan & produk digital."}
+            </h2>
           </div>
-          <h2 className="text-3xl md:text-5xl font-extrabold mb-4 text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-rose-500">
-            {lang === "en" ? "Selected Projects" : "Karya Terpilih"}
-          </h2>
+          <p className="text-sm text-slate-600 dark:text-slate-400 max-w-sm">
+            {lang === "en"
+              ? "Click any project screenshot to inspect it in full detail."
+              : "Klik screenshot proyek untuk melihat pratinjau ukuran penuh."}
+          </p>
         </div>
-      </ScrollReveal>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
-        {projects.map((project, index) => (
-          <ScrollReveal key={index} delay={index * 0.1}>
-            <div className="group relative bg-accent/20 backdrop-blur-md border border-white/10 rounded-[1.5rem] p-5 hover:bg-accent/40 transition-colors duration-300 flex flex-col h-full">
-              <div
-                className="relative h-48 w-full rounded-xl overflow-hidden cursor-pointer mb-5 shrink-0 bg-accent/30 flex items-center justify-center border border-white/5"
-                onClick={() => setSelectedImage(project.image)}
+        <div className="space-y-10">
+          {projects.map((project, index) => {
+            const isEven = index % 2 === 0;
+            return (
+              <article
+                key={project.title}
+                className="card-3d group grid grid-cols-1 lg:grid-cols-12 gap-8 items-center p-5 sm:p-8"
               >
-                <ImageOff className="absolute text-white/10 z-0" size={48} />
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(project)}
+                  aria-label={`Preview ${project.title}`}
+                  className={`lg:col-span-7 relative aspect-[16/10] w-full rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer text-left ${
+                    isEven ? "lg:order-1" : "lg:order-2"
+                  }`}
+                >
+                  <Image
+                    src={project.image}
+                    alt={project.title}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 58vw"
+                    className="object-cover object-top group-hover:scale-[1.02] transition-transform duration-500"
+                  />
+                  <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border border-black/[0.08] dark:border-white/[0.1] text-xs font-medium text-slate-900 dark:text-slate-100 opacity-0 group-hover:opacity-100 transition-opacity shadow-sm">
+                    <Maximize2 className="w-3.5 h-3.5" />
+                    <span>{lang === "en" ? "Preview" : "Pratinjau"}</span>
+                  </span>
+                </button>
 
-                <Image
-                  src={project.image}
-                  alt={project.title}
-                  fill
-                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                  className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out z-10"
-                />
-                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity duration-300 z-20">
-                  <Maximize2 size={24} className="text-white drop-shadow-lg" />
-                </div>
-              </div>
-
-              <div className="flex flex-col flex-1">
-                <span className="text-[10px] font-extrabold tracking-widest uppercase text-amber-500 block mb-1">
-                  {project.category}
-                </span>
-                <h3 className="text-lg font-bold text-foreground leading-tight mb-2 line-clamp-2">
-                  {project.title}
-                </h3>
-                <p className="text-sm text-muted-foreground mb-4 flex-1">
-                  {lang === "en" ? project.description.en : project.description.id}
-                </p>
-
-                <div className="flex flex-wrap gap-1.5 mb-4 shrink-0">
-                  {project.technologies.map((tech) => (
-                    <span key={tech} className="text-[10px] font-bold px-2 py-1 rounded-md bg-white/5 border border-white/10 text-muted-foreground">
-                      {tech}
+                <div
+                  className={`lg:col-span-5 space-y-5 ${
+                    isEven ? "lg:order-2" : "lg:order-1"
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 dark:text-slate-400 border-b border-slate-200/70 dark:border-slate-800 pb-2.5">
+                    <span className="uppercase tracking-wider">{project.category}</span>
+                    <span>
+                      STACK:{project.technologies.length} • 0{index + 1}
                     </span>
-                  ))}
+                  </div>
+
+                  <h3 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50">
+                    {project.title}
+                  </h3>
+
+                  <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
+                    {project.description[lang]}
+                  </p>
+
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {project.technologies.map((tech) => (
+                      <span
+                        key={tech}
+                        className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="pt-2 flex flex-wrap items-center gap-3">
+                    {project.demo && (
+                      <a
+                        href={project.demo}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs sm:text-sm font-medium hover:bg-slate-800 dark:hover:bg-white transition-colors"
+                      >
+                        <span>{lang === "en" ? "Visit Live App" : "Lihat Aplikasi"}</span>
+                        <ArrowUpRight className="w-4 h-4" />
+                      </a>
+                    )}
+                    {project.github && (
+                      <a
+                        href={project.github}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs sm:text-sm font-medium hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+                      >
+                        <Github className="w-4 h-4" />
+                        <span>Source Code</span>
+                      </a>
+                    )}
+                  </div>
                 </div>
-              </div>
-
-              <div className="flex items-center gap-3 mt-auto pt-4 border-t border-white/5 shrink-0">
-                {project.demo && project.demo !== "#" && (
-                  <a href={project.demo} target="_blank" rel="noopener noreferrer" className="p-2 bg-amber-500/10 text-amber-500 rounded-full hover:bg-amber-500 hover:text-white transition-colors" title="Live Demo">
-                    <ExternalLink size={16} />
-                  </a>
-                )}
-                {project.github && project.github !== "#" && (
-                  <a href={project.github} target="_blank" rel="noopener noreferrer" className="p-2 bg-white/5 text-muted-foreground rounded-full hover:text-white hover:bg-white/20 transition-colors" title="Source Code">
-                    <Github size={16} />
-                  </a>
-                )}
-
-                {(!project.demo || project.demo === "#") && (!project.github || project.github === "#") && (
-                  <button onClick={() => setSelectedImage(project.image)} className="text-xs font-bold text-muted-foreground hover:text-amber-500 transition-colors ml-auto flex items-center gap-1">
-                    Inspeksi UI <Maximize2 size={12} />
-                  </button>
-                )}
-              </div>
-
-            </div>
-          </ScrollReveal>
-        ))}
+              </article>
+            );
+          })}
+        </div>
       </div>
 
-      {/* MODAL */}
       <AnimatePresence>
-        {selectedImage && (
+        {selectedProject && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-[999999] flex items-center justify-center bg-black/95 backdrop-blur-3xl p-4"
-            onClick={() => setSelectedImage(null)}
+            onClick={() => setSelectedProject(null)}
+            className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
           >
-            <motion.button
-              initial={{ opacity: 0, scale: 0.5 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="absolute top-6 right-6 lg:top-10 lg:right-10 bg-white/10 hover:bg-rose-500 text-white p-3 rounded-full transition-colors backdrop-blur-md z-50"
-              onClick={() => setSelectedImage(null)}
-            >
-              <X size={20} />
-            </motion.button>
-
             <motion.div
-              initial={{ opacity: 0, scale: 0.9, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 10 }}
-              transition={{ type: "spring", damping: 25, stiffness: 300 }}
-              className="relative w-full max-w-6xl aspect-video rounded-2xl overflow-hidden border border-white/10 shadow-2xl"
+              initial={{ scale: 0.96, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.96, opacity: 0 }}
+              transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-5xl rounded-2xl bg-white/95 dark:bg-[#141C24]/95 backdrop-blur-md border border-slate-200 dark:border-slate-700 overflow-hidden shadow-2xl"
             >
-              <Image
-                src={selectedImage}
-                alt="Full Project View"
-                fill
-                sizes="100vw"
-                className="object-contain"
-              />
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
+                <div>
+                  <h4 className="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-slate-100">
+                    {selectedProject.title}
+                  </h4>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {selectedProject.category}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(null)}
+                  aria-label="Close preview"
+                  className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+              <div className="relative aspect-[16/10] w-full bg-slate-100 dark:bg-slate-900">
+                <Image
+                  src={selectedProject.image}
+                  alt={selectedProject.title}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 1024px"
+                  className="object-contain"
+                />
+              </div>
             </motion.div>
           </motion.div>
         )}

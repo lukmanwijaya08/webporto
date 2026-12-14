@@ -1,32 +1,42 @@
 import type { Metadata } from "next";
-import { Nunito } from "next/font/google";
-import Preloader from "@/components/preloader";
-import ScrollProgress from "@/components/scroll-progress";
+import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { LanguageProvider } from "@/components/language-provider";
-import CommandPalette from "@/components/command-palette";
-import LiveStatus from "@/components/live-status";
-import ChameleonAura from "@/components/chameleon-aura";
 import Navbar from "@/components/navbar";
+import BottomNav from "@/components/bottom-nav";
 import Footer from "@/components/footer";
-import { profile } from "@/data/profile";
-import CustomCursor from "@/components/custom-cursor";
-import SmoothScroll from "@/components/smooth-scroll";
-import Chatbot from '@/components/chatbot'
+import CommandPalette from "@/components/command-palette";
 
-// 2. Konfigurasi Nunito
-const nunito = Nunito({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-inter",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: 'Portofolio Lukman',
-  description: 'Portofolio resmi Lukman, Pengembang Web Full-Stack yang berspesialisasi dalam membangun aplikasi modern dan berkinerja tinggi.',
-  keywords: ['Web Developer', 'Full-Stack', 'Frontend', 'Backend', 'React', 'Laravel', 'Next.js'],
-  authors: [{ name: 'Lukman' }],
-}
+  title: "Lukman — Web Developer",
+  description:
+    "Portofolio resmi Lukman, Pengembang Web Full-Stack yang berspesialisasi dalam membangun aplikasi modern dan berkinerja tinggi.",
+  keywords: [
+    "Web Developer",
+    "Full-Stack",
+    "Frontend",
+    "Backend",
+    "React",
+    "Laravel",
+    "Next.js",
+  ],
+  authors: [{ name: "Lukman" }],
+};
 
 export default function RootLayout({
   children,
@@ -34,21 +44,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning className="scroll-smooth">
-      <body className={nunito.className}>
-        <ThemeProvider attribute="class" defaultTheme="dark">
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${jakarta.variable} ${inter.variable} scroll-smooth`}
+    >
+      <body className="bg-[#F8FAFC] dark:bg-black text-slate-900 dark:text-neutral-100 font-sans antialiased selection:bg-slate-800 selection:text-white dark:selection:bg-neutral-200 dark:selection:text-black pb-20 md:pb-0">
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <LanguageProvider>
-            <ChameleonAura />   
-            <CommandPalette />  
-            <Preloader />        
-            <ScrollProgress />   
-            <LiveStatus />       
-            <CustomCursor />     
-
+            <CommandPalette />
             <Navbar />
-            <main className="min-h-screen pt-20">{children}</main>
+            <main className="min-h-screen">{children}</main>
             <Footer />
-            <Chatbot />
+            <BottomNav />
           </LanguageProvider>
         </ThemeProvider>
       </body>

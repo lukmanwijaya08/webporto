@@ -1,172 +1,127 @@
 "use client";
-import { useState, useEffect } from "react";
-import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+
+import React, { useState, useEffect } from "react";
+import { Menu, X } from "lucide-react";
 import { useLanguage } from "@/components/language-provider";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { Menu, X, Globe, ChevronRight } from "lucide-react";
+import ThemeToggle from "@/components/theme-toggle";
+
+const navLinks = [
+  { href: "#about", label: { en: "About", id: "Tentang" } },
+  { href: "#skills", label: { en: "Playground", id: "Teknologi" } },
+  { href: "#projects", label: { en: "Projects", id: "Proyek" } },
+  { href: "#experience", label: { en: "Experience", id: "Pengalaman" } },
+  { href: "#services", label: { en: "Services", id: "Layanan" } },
+  { href: "#contact", label: { en: "Contact", id: "Kontak" } },
+];
 
 export default function Navbar() {
-  const [active, setActive] = useState("Home");
-  const [scrolled, setScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { lang, toggleLang } = useLanguage();
-  const navLinks = [
-    { name: "Home", en: "Home", id: "Beranda", href: "#home" },
-    { name: "About", en: "About", id: "Tentang", href: "#about" },
-    { name: "Skills", en: "Skills", id: "Keahlian", href: "#skills" },
-    { name: "Projects", en: "Projects", id: "Proyek", href: "#projects" },
-    { name: "Experience", en: "Experience", id: "Pengalaman", href: "#experience" },
-    { name: "Contact", en: "Contact", id: "Kontak", href: "#contact" },
-  ];
+  const [active, setActive] = useState<string>("");
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 20);
+      const sections = navLinks.map((l) => l.href.slice(1));
+      let current = "";
+      for (const id of sections) {
+        const el = document.getElementById(id);
+        if (el) {
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 140) current = `#${id}`;
+        }
+      }
+      setActive(current);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = isMobileMenuOpen ? "hidden" : "unset";
-  }, [isMobileMenuOpen]);
-
   return (
-    <>
-      <AnimatePresence>
-        {isMobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, backdropFilter: "blur(0px)" }}
-            animate={{ opacity: 1, backdropFilter: "blur(8px)" }}
-            exit={{ opacity: 0, backdropFilter: "blur(0px)" }}
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="fixed inset-0 z-40 bg-background/40 lg:hidden"
-          />
-        )}
-      </AnimatePresence>
-
-      <header className="fixed top-4 md:top-6 w-full z-50 flex justify-center px-4 md:px-6 pointer-events-none">
-        <motion.div
-          layout
-          transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          className={`pointer-events-auto relative flex items-center justify-between bg-background/70 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-orange-500/10 rounded-[2rem] px-4 py-3 w-full ${scrolled ? "max-w-4xl" : "max-w-6xl"
-            }`}
+    <header className="fixed top-0 inset-x-0 z-50 px-4 sm:px-8 pt-4 pointer-events-none">
+      <div
+        className={`max-w-6xl mx-auto pointer-events-auto flex items-center justify-between px-5 py-2.5 rounded-full transition-all duration-300 ${
+          scrolled
+            ? "bg-white/80 dark:bg-black/80 backdrop-blur-md border border-black/[0.08] dark:border-white/[0.12] shadow-[0_8px_30px_rgb(15,23,42,0.06)]"
+            : "bg-white/60 dark:bg-black/60 backdrop-blur-sm border border-black/[0.05] dark:border-white/[0.08]"
+        }`}
+      >
+        <a
+          href="#"
+          className="font-display font-bold text-lg tracking-tight text-slate-900 dark:text-slate-100"
         >
-          <Link
-            href="#home"
-            onClick={() => setActive("Home")}
-            className="text-xl md:text-2xl font-extrabold flex items-center gap-1 shrink-0 z-50 pl-2 group"
-          >
-            <span className="text-foreground group-hover:text-amber-500 transition-colors">Lukman</span>
-            <motion.span
-              animate={{ scale: [1, 1.2, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              className="text-amber-500 text-3xl leading-none"
-            >
-              .
-            </motion.span>
-          </Link>
+          Lukman.
+        </a>
 
-          <nav className="hidden lg:flex items-center p-1.5 bg-accent/40 rounded-full border border-white/5 absolute left-1/2 -translate-x-1/2">
-            {navLinks.map((link) => (
-              <Link
-                key={link.name}
+        <nav className="hidden md:flex items-center gap-1">
+          {navLinks.map((link) => {
+            const isActive = active === link.href;
+            return (
+              <a
+                key={link.href}
                 href={link.href}
-                onClick={() => setActive(link.name)}
-                className="relative px-3 xl:px-5 py-2 text-sm font-bold rounded-full transition-colors z-10 group"
+                className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition-all ${
+                  isActive
+                    ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
+                    : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-black/[0.04] dark:hover:bg-white/[0.06]"
+                }`}
               >
-                <span
-                  className={`relative z-20 transition-colors duration-300 ${active === link.name ? "text-white" : "text-muted-foreground group-hover:text-foreground"
-                    }`}
-                >
-                  {lang === "en" ? link.en : link.id}
-                </span>
+                {link.label[lang]}
+              </a>
+            );
+          })}
+        </nav>
 
-                {active === link.name && (
-                  <motion.div
-                    layoutId="activeNavBubble"
-                    className="absolute inset-0 bg-gradient-to-r from-amber-400 to-orange-500 rounded-full shadow-lg shadow-orange-500/20"
-                    transition={{ type: "spring", stiffness: 350, damping: 25 }}
-                  />
-                )}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
+            aria-label="Open command palette"
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-mono font-medium bg-white/80 dark:bg-slate-800/80 border border-black/[0.08] dark:border-white/[0.1] text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+          >
+            <span>⌘K</span>
+          </button>
 
-                {active !== link.name && (
-                  <div className="absolute inset-0 bg-accent rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 -z-10" />
-                )}
-              </Link>
-            ))}
-          </nav>
+          <ThemeToggle />
 
-          {/* SISI KANAN: TOMBOL INTERAKTIF */}
-          <div className="flex items-center gap-2 shrink-0 z-50 pr-1">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              onClick={toggleLang}
-              className="px-3 py-2 md:px-4 rounded-full bg-accent hover:bg-accent/80 font-bold text-xs md:text-sm transition-colors border border-border shadow-sm flex items-center justify-center gap-1.5 min-w-[70px] text-foreground cursor-pointer"
+          <button
+            onClick={toggleLang}
+            aria-label="Toggle language"
+            className="px-3 py-1.5 rounded-full text-xs font-semibold bg-white/80 dark:bg-slate-800/80 border border-black/[0.08] dark:border-white/[0.1] text-slate-800 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors"
+          >
+            {lang === "en" ? "EN / ID" : "ID / EN"}
+          </button>
+
+          <button
+            onClick={() => setMobileOpen(!mobileOpen)}
+            aria-label="Toggle menu"
+            className="md:hidden p-2 rounded-full bg-white/80 dark:bg-slate-800/80 border border-black/[0.08] dark:border-white/[0.1] text-slate-800 dark:text-slate-200"
+          >
+            {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+        </div>
+      </div>
+
+      {mobileOpen && (
+        <div className="md:hidden max-w-6xl mx-auto mt-2 pointer-events-auto rounded-2xl bg-white/95 dark:bg-[#141C24]/95 backdrop-blur-md border border-black/[0.08] dark:border-white/[0.1] shadow-lg p-3 space-y-1">
+          {navLinks.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              onClick={() => setMobileOpen(false)}
+              className={`block px-4 py-2.5 rounded-xl text-sm font-medium transition-colors ${
+                active === link.href
+                  ? "bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900"
+                  : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              }`}
             >
-              <Globe size={14} className="text-amber-500" />
-              <span>{lang === "en" ? "EN" : "ID"}</span>
-            </motion.button>
-
-            <ThemeToggle />
-
-            <motion.button
-              whileTap={{ scale: 0.9 }}
-              className="lg:hidden p-2 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 text-white shadow-md flex items-center justify-center ml-1"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            >
-              <motion.div
-                initial={false}
-                animate={{ rotate: isMobileMenuOpen ? 90 : 0 }}
-                transition={{ duration: 0.2 }}
-              >
-                {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-              </motion.div>
-            </motion.button>
-          </div>
-
-          {/* DROPDOWN MENU MOBILE  */}
-          <AnimatePresence>
-            {isMobileMenuOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: -20, scale: 0.95, filter: "blur(10px)" }}
-                animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-                exit={{ opacity: 0, y: -10, scale: 0.95, filter: "blur(5px)" }}
-                transition={{ duration: 0.3, ease: "easeOut" }}
-                className="absolute top-[120%] left-0 w-full bg-background/95 backdrop-blur-2xl border border-white/10 shadow-2xl shadow-orange-500/10 rounded-[2rem] p-3 flex flex-col gap-2 lg:hidden overflow-hidden"
-              >
-                {navLinks.map((link, i) => (
-                  <motion.div
-                    key={link.name}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: i * 0.05 + 0.1, type: "spring", stiffness: 300 }}
-                  >
-                    <Link
-                      href={link.href}
-                      onClick={() => {
-                        setActive(link.name);
-                        setIsMobileMenuOpen(false);
-                      }}
-                      className={`flex items-center justify-between px-6 py-4 rounded-[1.5rem] text-sm font-extrabold transition-all ${active === link.name
-                          ? "bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-md shadow-orange-500/20 translate-x-2"
-                          : "bg-accent/40 text-muted-foreground hover:bg-accent hover:text-foreground"
-                        }`}
-                    >
-                      {lang === "en" ? link.en : link.id}
-
-                      {active === link.name && (
-                        <ChevronRight size={18} className="text-white/80" />
-                      )}
-                    </Link>
-                  </motion.div>
-                ))}
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-        </motion.div>
-      </header>
-    </>
+              {link.label[lang]}
+            </a>
+          ))}
+        </div>
+      )}
+    </header>
   );
 }

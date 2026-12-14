@@ -9,22 +9,24 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-inter)", "system-ui", "sans-serif"],
+        display: ["var(--font-jakarta)", "system-ui", "sans-serif"],
+      },
       colors: {
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
+        mono: {
+          bg: "#F8FAFC",
+          secondary: "#F1F5F9",
+          surface: "#E2E8F0",
+          hover: "#E8EEF5",
+          text: "#0F172A",
+          subtext: "#475569",
+          muted: "#64748B",
+          border: "#E2E8F0",
+          borderStrong: "#CBD5E1",
+          dark: "#0F172A",
+          accent: "#5B7B8C",
         },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        border: "hsl(var(--border))",
       },
     },
   },
