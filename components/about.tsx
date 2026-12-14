@@ -52,7 +52,7 @@ export default function About() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             {stats.map((stat) => (
               <div key={stat.label.en} className="card-3d p-5">
-                <div className="font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50">
+                <div className="font-display tabular-nums text-2xl sm:text-3xl font-bold text-slate-900 dark:text-slate-50">
                   {stat.value}
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">

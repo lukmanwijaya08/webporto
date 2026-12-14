@@ -44,9 +44,9 @@ export default function Skills() {
                     dragConstraints={{ left: -16, right: 16, top: -16, bottom: 16 }}
                     dragElastic={0.35}
                     whileHover={{ scale: 1.05, y: -2 }}
-                    whileTap={{ scale: 0.94 }}
+                    whileTap={{ scale: 0.92, y: -3 }}
                     transition={{ type: "spring", stiffness: 320, damping: 18 }}
-                    className="cursor-grab active:cursor-grabbing select-none px-3.5 py-1.5 rounded-full bg-slate-50/90 dark:bg-slate-800/80 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-[0_2px_0_0_rgba(15,23,42,0.04)] text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 transition-colors"
+                    className="touch-pan-y cursor-grab active:cursor-grabbing select-none px-3.5 py-1.5 rounded-full bg-slate-50/90 dark:bg-slate-800/80 backdrop-blur-md border border-slate-200 dark:border-slate-700 shadow-[0_2px_0_0_rgba(15,23,42,0.04)] text-xs sm:text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-700 hover:border-[#4F6D7A]/50 transition-colors"
                   >
                     {item}
                   </motion.span>

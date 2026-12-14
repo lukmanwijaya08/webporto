@@ -1,12 +1,19 @@
 "use client";
 
-import React from "react";
-import { Mail, ArrowUpRight, MessageCircle, Github, Linkedin, Instagram } from "lucide-react";
+import React, { useState } from "react";
+import { Mail, ArrowUpRight, MessageCircle, Github, Linkedin, Instagram, Copy, Check } from "lucide-react";
 import { profile } from "@/data/profile";
 import { useLanguage } from "@/components/language-provider";
 
 export default function Contact() {
   const { lang } = useLanguage();
+  const [copied, setCopied] = useState(false);
+
+  const copyEmail = () => {
+    navigator.clipboard.writeText(profile.email);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
 
   const socials = [
     { label: "Email", href: `mailto:${profile.email}`, icon: Mail },
@@ -53,6 +60,24 @@ export default function Contact() {
             <MessageCircle className="w-4 h-4" />
             <span>{lang === "en" ? "Direct Message" : "Pesan Langsung"}</span>
           </a>
+
+          <button
+            type="button"
+            onClick={copyEmail}
+            className="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-white/20 text-slate-200 font-medium text-sm hover:bg-white/10 transition-colors"
+          >
+            {copied ? (
+              <>
+                <Check className="w-4 h-4 text-[#4F6D7A]" />
+                <span>{lang === "en" ? "Email Copied" : "Email Disalin"}</span>
+              </>
+            ) : (
+              <>
+                <Copy className="w-4 h-4" />
+                <span>{lang === "en" ? "Copy Email" : "Salin Email"}</span>
+              </>
+            )}
+          </button>
         </div>
 
         <div className="pt-8 border-t border-white/15 flex flex-wrap gap-6">

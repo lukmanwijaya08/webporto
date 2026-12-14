@@ -7,6 +7,7 @@ import Navbar from "@/components/navbar";
 import BottomNav from "@/components/bottom-nav";
 import Footer from "@/components/footer";
 import CommandPalette from "@/components/command-palette";
+import ScrollProgress from "@/components/scroll-progress";
 
 const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -52,6 +53,7 @@ export default function RootLayout({
       <body className="bg-[#F8FAFC] dark:bg-black text-slate-900 dark:text-neutral-100 font-sans antialiased selection:bg-slate-800 selection:text-white dark:selection:bg-neutral-200 dark:selection:text-black pb-20 md:pb-0">
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <LanguageProvider>
+            <ScrollProgress />
             <CommandPalette />
             <Navbar />
             <main className="min-h-screen">{children}</main>

@@ -94,8 +94,8 @@ export default function Hero() {
             </div>
 
             {time && (
-              <div className="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] px-2.5 py-1 rounded-full bg-slate-100/80 dark:bg-neutral-900 border border-slate-200/80 dark:border-neutral-800 text-slate-600 dark:text-neutral-300">
-                <Clock className="w-3 h-3" />
+              <div className="hidden sm:inline-flex items-center gap-1.5 font-mono tabular-nums text-[11px] px-2.5 py-1 rounded-full bg-slate-100/80 dark:bg-neutral-900 border border-slate-200/80 dark:border-neutral-800 text-slate-600 dark:text-neutral-300">
+                <Clock className="w-3 h-3 text-[#4F6D7A]" />
                 <span>SMG {time} WIB</span>
               </div>
             )}
